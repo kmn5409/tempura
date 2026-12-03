@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TEMPURA: Temporal Understanding via Rerouting of Activations to Deeper Layers in Video MLLMs</title>
+  <meta name="description" content="Temporal information is more accessible in intermediate layers of video encoders. TEMPURA reroutes these representations to the language decoder through a few relay tokens, improving temporal understanding while keeping the pretrained backbone frozen.">
+  <meta name="theme-color" content="#c4471f">
+  <link rel="canonical" href="https://kmn5409.github.io/tempura/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kmn5409.github.io/tempura/">
+  <meta property="og:title" content="TEMPURA: Temporal Understanding via Rerouting of Activations to Deeper Layers in Video MLLMs">
+  <meta property="og:description" content="Temporal information is more accessible in intermediate layers of video encoders. TEMPURA reroutes these representations to the language decoder through a few relay tokens, keeping the pretrained backbone frozen.">
+  <meta property="og:image" content="https://kmn5409.github.io/tempura/static/img/og_image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="static/img/favicon.png">
+  <link rel="stylesheet" href="static/css/style.css">
+  <script src="static/js/main.js" defer></script>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="inner">
+    <a class="brand" href="#top"><img src="static/img/logo_96.png" alt="" width="34" height="22">TEMPURA</a>
+    <button class="navtoggle" type="button" aria-expanded="false" aria-controls="sitenav"><span class="current">Sections</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr-only">Toggle section menu</span></button>
+    <nav id="sitenav" aria-label="Sections">
+      <a href="#abstract">Abstract</a>
+      <a href="#motivation">Arrow of time</a>
+      <a href="#probing">Probing</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#interpretability">Interpretability</a>
+      <a href="#examples">Examples</a>
+      <a href="#resources">Resources</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ======================= HERO ======================= -->
+<section class="hero">
+  <div class="wrap-wide">
+    <img class="logo" src="static/img/logo_360.png" alt="TEMPURA logo" width="136" height="87">
+    <h1><span class="acr">TEMPURA</span>: <span class="acr">TEMP</span>oral <span class="acr">U</span>nderstanding via <span class="acr">R</span>erouting of <span class="acr">A</span>ctivations to Deeper Layers in Video MLLMs</h1>
+
+    <div class="authors">
+      <span class="author"><a href="https://cs-people.bu.edu/kmn5409/" rel="noopener">Keanu Nichols</a><sup>1</sup>,</span>
+      <span class="author"><a href="https://kim-dahye.github.io/" rel="noopener">Dahye Kim</a><sup>1</sup>,</span>
+      <span class="author"><a href="https://github.com/chez0212-code" rel="noopener">Zhuoqi Chen</a><sup>1</sup>,</span>
+      <span class="author"><a href="https://bryanplummer.com/" rel="noopener">Bryan A. Plummer</a><sup>1</sup>,</span>
+      <span class="author"><a href="https://deeptigp.github.io/" rel="noopener">Deepti Ghadiyaram</a><sup>1</sup></span>
+    </div>
+    <div class="affil"><sup>1</sup>Boston University</div>
+
+    <div class="btns">
+      <a class="btn soon" data-link="paper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Paper <em>soon</em></a>
+      <a class="btn soon" data-link="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code <em>soon</em></a>
+      <a class="btn soon" data-link="hf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 1.5 3.5 1.5 3.5-1.5 3.5-1.5"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg>Hugging Face <em>soon</em></a>
+      <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg>BibTeX</a>
+    </div>
+
+    <div class="hero-grid">
+    <div class="hero-text">
+    <p class="tldr">Temporal information is more accessible in intermediate layers of video encoders. TEMPURA reroutes these representations to the language decoder through a few relay tokens, improving temporal understanding while keeping the pretrained backbone frozen.</p>
+
+    <div class="stats" aria-label="Headline results for InternVideo2-Chat-8B with TEMPURA (LQCA router)">
+      <div class="stat"><div class="big"><span class="from">48.5</span><span class="arrow">→</span><span class="to">85.7%</span></div>
+        <div class="lbl">Arrow-of-time accuracy<br><span class="muted small">AoT-PsyPhyBench</span></div></div>
+      <div class="stat"><div class="big"><span class="from">30.2</span><span class="arrow">→</span><span class="to">38.2%</span></div>
+        <div class="lbl">Average over 8 temporal &amp; video benchmarks</div></div>
+      <div class="stat"><div class="big"><span class="to">1.09M</span></div>
+        <div class="lbl">trainable parameters<br><span class="muted small">pretrained backbone frozen</span></div></div>
+    </div>
+    <p class="cap">InternVideo2-Chat-8B, native (frozen) vs. + TEMPURA (LQCA router, 1.09M parameters).</p>
+    </div>
+
+    <figure class="teaser">
+      <a href="static/img/fig/fig1_overview.svg" class="figlink" title="Open full-size figure"><img src="static/img/fig/fig1_overview.svg" alt="TEMPURA overview: a temporally rich intermediate layer of the frozen video-centric encoder feeds the TEMPURA router, whose relay tokens are concatenated with the projected tokens from the native connector before the frozen text decoder." width="1127" height="1051"></a>
+      <figcaption><b>Overview of TEMPURA’s intermediate-layer routing framework.</b> A probe-selected intermediate video-centric encoder layer supplies features to a lightweight temporal router, bypassing the deeper encoder layers and native connector. The resulting relay tokens are concatenated with the native visual tokens before entering the language decoder.</figcaption>
+    </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ABSTRACT ======================= -->
+<section id="abstract" class="abstract-sec">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Abstract</h2>
+    </div>
+    <div class="abstract">
+      <p>We study how temporal information is represented and flows through Video-MLLMs to explain their poor fine-grained temporal reasoning. Interpretability-based linear probing reveals that, across MLLMs, intermediate visual-encoder layers are temporally rich, but this signal dilutes toward the final layers. Motivated by this, we introduce <span class="tm">TEMPURA</span>, a lightweight framework that routes intermediate visual representations to the language decoder through relay tokens, leaving the native visual pathway intact. We explore three routing designs within <span class="tm">TEMPURA</span>, each using as few as 1.1M parameters with <em>all pretrained MLLM components frozen</em>. Regardless of the router, <span class="tm">TEMPURA</span> improves average accuracy across eight temporal reasoning and video understanding benchmarks by up to <b>8.2</b> points on InternVideo2-Chat-8B, <b>5.1</b> points on VideoChat2-Mistral-7B, and <b>3.1</b> points on Qwen2.5-VL-7B. We further compare <span class="tm">TEMPURA</span> against competing approaches and demonstrate superior performance in both temporal reasoning and video understanding. Our findings show where and how MLLMs process temporal signal, and offer a computationally efficient way to resurface it for better performance.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= MOTIVATION ======================= -->
+<section id="motivation" class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Motivation</div>
+      <h2>Which way is time flowing?</h2>
+      <p>For people, telling a video from its reversal is usually effortless. Try it:</p>
+    </div>
+
+    <div id="aot-stage" class="illus-box">
+      <div class="illus-label"><span>Interactive illustration</span> not a benchmark item · no model predictions</div>
+      <div class="demo-tabs" id="aot-tabs" role="tablist" aria-label="Example clips"></div>
+      <div class="duo"></div>
+      <div class="question-row"><span class="q">Which clip plays forward?</span>
+        <button class="pick" data-pick="A" type="button">Clip A</button>
+        <button class="pick" data-pick="B" type="button">Clip B</button></div>
+      <div class="feedback" id="aot-feedback" aria-live="polite"></div>
+      <p class="illus-note">Real Perception Test footage (CC BY 4.0) and the same frames played backwards. These clips are not part of our evaluation; benchmark results and evaluated examples follow below.</p>
+    </div>
+
+    <div class="section-head" style="margin-top:2.6rem">
+      <h2 style="font-size:1.5rem">Video-MLLMs are near chance on arrow of time</h2>
+      <p>AoT-PsyPhyBench: decide whether a clip plays forward or backward (chance = 50%).</p>
+    </div>
+    <div class="chart" id="chance-chart"></div>
+    <div class="legend"><span><i style="background:#b9a48a"></i>off-the-shelf (zero-shot)</span><span><i style="background:var(--native)"></i>frozen native models</span><span><i style="background:var(--accent)"></i>+ TEMPURA</span><span><i style="border-left:2px dashed #555;width:0;height:12px;border-radius:0"></i>chance (50%)</span></div>
+
+    <p class="cap bridge">Is the temporal signal missing from these models, or is it simply not being used? We start by probing inside the visual encoder.</p>
+  </div>
+</section>
+
+<!-- ======================= PROBING ======================= -->
+<section id="probing">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Where is temporal information encoded?</div>
+      <h2>Intermediate encoder layers are temporally rich</h2>
+      <p>A linear probe decodes playback direction from each layer of the visual encoder (Something-Something V2 arrow-of-time task).</p>
+    </div>
+    <figure class="figure fig-probing">
+      <a href="static/img/fig/fig2_probing.svg" class="figlink" title="Open full-size figure"><img src="static/img/fig/fig2_probing.svg" alt="Line plot of arrow-of-time probe accuracy versus normalized encoder depth for four encoders. InternVideo2-Chat-8B peaks at 81.5% at layer 11 and declines toward the final layer; VideoChat2 peaks at 61.1% at layer 5; Qwen2.5-VL and InternVideo2.5 stay near 50% chance." width="1170" height="882" loading="lazy"></a>
+      <figcaption><b>Decoding temporal direction across layers of a visual encoder.</b> Linear probes trained on the Arrow-of-Time task built from Something-Something-V2 videos. Video-centric encoders achieve their highest accuracy at intermediate layers, while frame-centric encoders remain near chance. Circles mark the layers selected for TEMPURA: layer 11 (InternVideo2-Chat-8B) and layer 5 (VideoChat2-Mistral-7B).</figcaption>
+    </figure>
+    <div class="grid3" style="margin-top:1.4rem">
+      <div class="card"><div class="num">81.5% <small>vs 56.5%</small></div><h3>Layer 11 vs final layer</h3><p>InternVideo2-Chat-8B: probe accuracy at layer 11 compared with the final layer (layer 38).</p></div>
+      <div class="card"><div class="num">89.8% <small>vs 63.7%</small></div><h3>Beyond arrow of time</h3><p>Detecting shuffled frames: an intermediate layer (13) far outperforms the final layer; the AoT-selected layer 11 reaches 91.0%.</p></div>
+      <div class="card"><div class="num">+11.8 <small>to</small> +34.2</div><h3>Any probe architecture</h3><p>Across eight probe designs, layer 11 beats layer 38 on AoT-PsyPhyBench by 11.8–34.2 points.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= METHOD ======================= -->
+<section id="method" class="alt">
+  <div class="wrap-wide">
+    <div class="section-head">
+      <div class="kicker">Our approach</div>
+      <h2>TEMPURA: reroute intermediate features, keep the backbone frozen</h2>
+      <p>A small router maps features from the probe-selected layer into a few relay tokens, which are appended to the native visual tokens. Only the router is trained.</p>
+    </div>
+    <div class="method-grid">
+      <figure class="figure fig-routers">
+        <a href="static/img/fig/fig3_routers.svg" class="figlink" title="Open full-size figure"><img src="static/img/fig/fig3_routers.svg" alt="Three router designs: Frame-MLP spatially averages patch tokens per frame then applies a shared MLP; Attention Pooling uses learned queries shared across frames to pool each frame, then a shared MLP; LQCA uses learned queries that cross-attend to patch tokens from all frames, then a shared MLP." width="1009" height="1069" loading="lazy"></a>
+        <figcaption><b>TEMPURA routing architectures.</b> All three produce relay tokens for the frozen language decoder.</figcaption>
+      </figure>
+      <div class="router-cards">
+        <div class="card rc-a"><h3><span class="panel-tag">(a)</span> Frame-MLP</h3><p>Spatially averages patch features within each frame before applying a shared MLP: one relay token per frame.</p></div>
+        <div class="card rc-b"><h3><span class="panel-tag">(b)</span> Attention Pooling</h3><p>Learned queries aggregate patch features within each frame, followed by a shared MLP.</p></div>
+        <div class="card rc-c"><h3><span class="panel-tag">(c)</span> LQCA</h3><p>Learned-query cross-attention aggregates patch features across <i>all</i> frames before the shared MLP, so each relay token can draw on any part of the video.</p></div>
+        <p class="cap frozen-note">❄ Visual encoder, native connector and language decoder stay frozen<br>🔥 Only the router is trained: ≈1.1M parameters for the compact routers, about 0.013% of InternVideo2-Chat-8B. Eight relay tokens on InternVideo2-Chat-8B and VideoChat2-Mistral-7B.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= RESULTS ======================= -->
+<section id="results">
+  <div class="wrap-wide">
+    <div class="section-head">
+      <div class="kicker">Quantitative results</div>
+      <h2>Gains across eight benchmarks and three backbones</h2>
+      <p>Accuracy (%) on temporal reasoning and video understanding benchmarks. Every router keeps the pretrained model frozen.</p>
+    </div>
+    <div class="res-controls">
+      <div class="chips" id="bb-chips" aria-label="Backbone"></div>
+      <div class="chips" id="budget-chips" aria-label="Router size"></div>
+    </div>
+    <div class="legend" id="res-legend"></div>
+    <div class="bench-chart" id="bench-chart" style="margin-top:1.4rem"></div>
+
+    <div class="grid2" style="margin-top:2rem">
+      <div class="card lora-card">
+        <h3>Comparison with Decoder Fine-Tuning (LoRA)</h3>
+        <p><b>InternVideo2-Chat-8B</b> · average accuracy (%) across the eight benchmarks (Avg-8). Both approaches use the same training data and evaluation protocol; TEMPURA keeps the decoder frozen, whereas LoRA trains adapters inside it.</p>
+        <div class="chart" id="lora-chart"></div>
+        <p class="small muted lora-note">LoRA: rank-1 and rank-5 adapters in all 32 decoder attention layers.</p>
+      </div>
+      <div class="card">
+        <h3>Router capacity</h3>
+        <p>Larger routers do not consistently help: Avg-8 stays within about 0.6 points per architecture from ≈1M to ≈11M parameters.</p>
+        <a href="static/img/fig/fig4_capacity.svg" class="figlink" title="Open full-size figure"><img src="static/img/fig/fig4_capacity.svg" alt="Avg-8 accuracy versus trainable router parameters for Frame-MLP and LQCA: both curves are nearly flat, with LQCA above Frame-MLP." width="1170" height="702" loading="lazy" style="margin-top:.6rem;width:100%"></a>
+        <p class="small muted" style="margin-top:.3rem">Same training data, eight relay tokens and encoder layer 11 for all configurations.</p>
+      </div>
+    </div>
+
+    <details>
+      <summary>Full results table</summary>
+      <div class="table-scroll">
+        <table class="res">
+          <thead><tr><th>Model / Method</th><th>Params (M)</th><th>AoT-PPB</th><th>VCR-MC</th><th>TVB</th><th>PhysAI</th><th>TOMATO</th><th>Motion</th><th>AoTBench</th><th>Vino</th><th>Avg-8</th></tr></thead>
+          <tbody id="t1-body"></tbody>
+        </table>
+      </div>
+      <p class="small muted">Params = additional trainable parameters in the router. Avg-8 = unweighted mean over the eight benchmarks. TVBench excludes the Action Antonym task; AoTBench reports video-to-text paired accuracy; VCR-Bench uses its multiple-choice questions.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ======================= INTERPRETABILITY ======================= -->
+<section id="interpretability" class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Interpretability</div>
+      <h2>The decoder relies on the relay tokens</h2>
+      <p>Why do the relay tokens help? We swap only the relay tokens between a video and its reversal, keeping the native visual tokens and the decoder unchanged.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Relay-token swap</h3>
+        <p>AoT-PsyPhyBench accuracy before and after swapping relay tokens between forward and reversed clips.</p>
+        <div class="chart" id="swap-chart"></div>
+        <p class="small muted" style="margin-top:.4rem">Swapping relay tokens from unrelated videos that play in the <i>same</i> direction largely preserves accuracy.</p>
+      </div>
+      <div class="card">
+        <h3>The right layer matters</h3>
+        <p>Routing from the probe-selected layer vs. an early or the final layer (LQCA, ≈4.26M parameters, AoT-PsyPhyBench).</p>
+        <div class="chart" id="layer-chart"></div>
+        <p class="small muted" style="margin-top:.4rem">Average over 8 benchmarks: L5 36.16 · <b>L11 37.55</b> · L38 33.01.</p>
+      </div>
+    </div>
+    <div class="card callout">
+      <div class="num">+29.2</div>
+      <div><h3>Not just extra tokens</h3><p>Frame-MLP relay tokens built from the encoder’s intermediate features outperform a parameter-matched control (≈4.2M parameters each) built from frozen CLIP features by 29.2 points on AoT-PsyPhyBench and 3.4 points Avg-8.</p></div>
+    </div>
+    <details class="more-evidence">
+      <summary>More interpretability analyses <span class="muted small">(supplementary material)</span></summary>
+      <div class="grid2" style="margin-top:.8rem">
+        <div class="card"><div class="num">61.2%</div><h3>A few decoder heads</h3><p>Blocking 32 decoder attention heads from the relay tokens removes 61.2% of the swap effect on the model’s answer preference; random head sets remove at most 5.9%.</p></div>
+        <div class="card"><div class="num">85.6 → 34.2</div><h3>The most-attended features</h3><p>Replacing the 5% of intermediate visual tokens that LQCA attends to most with their reversed-clip counterparts drops accuracy; replacing random tokens instead gives 83.8 (one draw).</p></div>
+      </div>
+      <p class="cap">Both analyses use the compact LQCA router on 139 held-out AoT-PsyPhyBench videos.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ======================= EXAMPLES ======================= -->
+<section id="examples">
+  <div class="wrap-wide">
+    <div class="section-head">
+      <div class="kicker">Qualitative results · selected benchmark examples</div>
+      <h2>TEMPURA in action</h2>
+      <p>Selected qualitative examples comparing native Video-MLLM predictions with predictions using TEMPURA.</p>
+    </div>
+    <div class="chips" id="qfilter" aria-label="Filter examples"></div>
+    <div class="qgrid" id="qgrid"></div>
+    <p class="qnote">Native: frozen InternVideo2-Chat-8B; TEMPURA: the same model with the LQCA router (1.09M parameters). “Model’s 8 frames” shows the frames the model received.
+      Videos: CLEVRER (CC0) and Perception Test (© 2022 DeepMind Technologies Limited, <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>; re-encoded at lower resolution without audio). Questions and options are quoted from TVBench and VCR-Bench; prompts are abridged. <a href="#credits">Full credits</a>.</p>
+  </div>
+</section>
+
+<!-- ======================= RESOURCES ======================= -->
+<section id="resources" class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Resources</div>
+      <h2>Paper, code and models</h2>
+      <p>The paper, code and checkpoints will be linked here when they are released.</p>
+    </div>
+    <div class="btns" style="margin-top:0">
+      <a class="btn soon" data-link="paper">Paper (arXiv) <em>soon</em></a>
+      <a class="btn soon" data-link="code">Code <em>soon</em></a>
+      <a class="btn soon" data-link="hf">Hugging Face <em>soon</em></a>
+    </div>
+
+    <h3 style="margin-top:2.2rem">BibTeX</h3>
+    <!-- TODO(release): provisional entry; replace with the arXiv / venue BibTeX once available -->
+    <div class="citation" id="bibtex"><button class="copy" id="copy-bib" type="button">Copy</button><span id="bibtex-text">@misc{nichols2026tempura,
+  title  = {{TEMPURA: TEMPoral Understanding via Rerouting of
+            Activations to Deeper Layers in Video MLLMs}},
+  author = {Nichols, Keanu and Kim, Dahye and Chen, Zhuoqi and
+            Plummer, Bryan A. and Ghadiyaram, Deepti},
+  year   = {2026},
+  note   = {Preprint}
+}</span></div>
+
+    <h3 style="margin-top:2rem">Acknowledgments</h3>
+    <p class="muted"><span class="placeholder">Acknowledgments to be added.</span></p>
+
+    <h3 style="margin-top:2rem" id="credits">Footage and data credits</h3>
+    <ul class="credits">
+      <li><b>CLEVRER</b> (Yi et al., ICLR 2020), released under CC0. Rendered videos shown in the qualitative examples; questions from <b>TVBench</b> (Cores et al., BMVC 2025, CC BY 4.0).</li>
+      <li><b>Perception Test</b> (Pătrăucean et al., NeurIPS 2023 Datasets &amp; Benchmarks), Copyright 2022 DeepMind Technologies Limited, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>. Changes: videos are re-encoded at lower resolution without audio; the arrow-of-time illustration uses short excerpts played forward and reversed. Questions in the qualitative examples are from <b>VCR-Bench</b> (Qi et al., 2025).</li>
+      <li>Benchmark results use AoT-PsyPhyBench (Matta et al.), VCR-Bench, TVBench, PhysicalAI (PAI-Bench, Zhou et al.), TOMATO (Shangguan et al.), MotionBench (Hong et al.), AoTBench (Xue et al.) and Vinoground (Zhang et al.). No footage from these benchmarks other than the items credited above is shown on this page.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    TEMPURA project page · <span class="placeholder">Contact</span>
+  </div>
+</footer>
+</body>
+</html>
