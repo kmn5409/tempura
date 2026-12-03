@@ -1,5 +1,5 @@
 /* TEMPURA project page: data + small, dependency-free interactions.
-   All numbers come from the main paper and supplementary as submitted (see internal/VERIFICATION.md).
+   All numbers come from the paper and its supplementary material.
    Data are inline (no fetch) so the page also works when opened from disk. */
 "use strict";
 
@@ -7,7 +7,6 @@
 const LINKS = {
   paper: null,   // e.g. "https://arxiv.org/abs/XXXX.XXXXX"
   code: null,    // e.g. "https://github.com/OWNER/REPO"
-  hf: null,      // e.g. "https://huggingface.co/OWNER/tempura"
 };
 
 /* ---------------- data ---------------- */
@@ -208,7 +207,7 @@ function initEvidence() {
 }
 
 /* ---------------- qualitative gallery ---------------- */
-const QUAL = [  // verified list; see internal/VERIFICATION.md
+const QUAL = [
   { id: "clevrer_12261", cat: "motion", title: "Motion direction",
     q: "Which direction does the purple sphere move in the video?",
     opts: ["Down and to the left.", "Up and to the left.", "Down and to the right.", "Up and to the right."], gt: "B",
@@ -340,7 +339,7 @@ function initResults() {
   render();
 
   const lora = $("#lora-chart");
-  // Avg-8 on InternVideo2-Chat-8B (main text Sec. 4; supp. Tables 11-12); LoRA r5 kept at the main-text 37.44 (ERRATA E4)
+  // Avg-8 on InternVideo2-Chat-8B (paper Sec. 4)
   const two = (a, b) => h("span", {}, a, h("small", { class: "sub" }, b));
   if (lora) hbars(lora, [
     { labelNode: two("Native (frozen)", "no training"), label: "Native InternVideo2-Chat-8B (frozen)", v: T1.iv2.native[8], cls: "native" },
