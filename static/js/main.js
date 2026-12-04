@@ -5,7 +5,7 @@
 
 /* ---------------- links: fill in at release ---------------- */
 const LINKS = {
-  paper: null,   // e.g. "https://arxiv.org/abs/XXXX.XXXXX"
+  paper: "TEMPURA.pdf",   // paper PDF, next to index.html
   code: null,    // e.g. "https://github.com/OWNER/REPO"
 };
 
