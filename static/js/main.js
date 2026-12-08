@@ -5,7 +5,6 @@
 
 /* ---------------- links ---------------- */
 const LINKS = {
-  paper: "https://arxiv.org/pdf/2612.11552",   // official arXiv PDF
   arxiv: "https://arxiv.org/abs/2612.11552",  // arXiv abstract page
   code: null,    // e.g. "https://github.com/OWNER/REPO"
 };
