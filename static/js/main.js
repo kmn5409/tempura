@@ -3,9 +3,10 @@
    Data are inline (no fetch) so the page also works when opened from disk. */
 "use strict";
 
-/* ---------------- links: fill in at release ---------------- */
+/* ---------------- links ---------------- */
 const LINKS = {
-  paper: "TEMPURA.pdf",   // paper PDF, next to index.html
+  paper: "https://arxiv.org/pdf/2612.11552",   // official arXiv PDF
+  arxiv: "https://arxiv.org/abs/2612.11552",  // arXiv abstract page
   code: null,    // e.g. "https://github.com/OWNER/REPO"
 };
 
